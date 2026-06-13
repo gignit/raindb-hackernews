@@ -84,22 +84,37 @@ export function normalize(raw) {
 }
 
 // rootId resolution: within a batch we can resolve most parents locally;
-// unresolved chains fall back to per-item API walks (memoized).
+// unresolved chains walk parents via the API. Heavily memoized AND
+// fetch-deduplicated -- comments in a batch overlap on the same threads,
+// so the chain walks collapse to a handful of real GETs per thread.
 const rootCache = new Map(); // itemId -> rootId
+const parentFetches = new Map(); // itemId -> Promise<{itemId, parentId} | null>
+function fetchParentOnce(id) {
+  let p = parentFetches.get(id);
+  if (!p) {
+    p = getJson(`${API}/item/${id}.json`).then((raw) =>
+      raw ? { itemId: String(raw.id), parentId: raw.parent !== undefined ? String(raw.parent) : "root" } : null,
+    );
+    parentFetches.set(id, p);
+    // keep the in-flight map bounded
+    if (parentFetches.size > 50000) parentFetches.clear();
+  }
+  return p;
+}
 async function resolveRoot(item, batchById) {
   if (item.parentId === "root") return item.itemId;
   let cur = item;
   const hops = [];
-  for (let depth = 0; depth < 100; depth++) {
+  for (let depth = 0; depth < 200; depth++) {
     if (cur.parentId === "root") break;
     const cached = rootCache.get(cur.parentId);
     if (cached) { cur = { itemId: cached, parentId: "root" }; break; }
     const local = batchById.get(cur.parentId);
     if (local) { hops.push(cur.itemId); cur = local; continue; }
-    const raw = await getJson(`${API}/item/${cur.parentId}.json`);
-    if (!raw) break; // orphan: treat the highest reachable node as root
+    const parent = await fetchParentOnce(cur.parentId);
+    if (!parent) break; // orphan: treat the highest reachable node as root
     hops.push(cur.itemId);
-    cur = { itemId: String(raw.id), parentId: raw.parent !== undefined ? String(raw.parent) : "root" };
+    cur = parent;
   }
   const root = cur.itemId;
   for (const h of hops) rootCache.set(h, root);
@@ -127,8 +142,10 @@ async function processIds(ids, label) {
     const raws = await Promise.all(slice.map((id) => getJson(`${API}/item/${id}.json`)));
     const batch = raws.map(normalize).filter(Boolean);
     const byId = new Map(batch.map((b) => [b.itemId, b]));
+    // Resolve every root IN PARALLEL -- chains overlap on the same threads
+    // and fetchParentOnce dedups the underlying GETs.
+    await Promise.all(batch.map(async (item) => { item.rootId = await resolveRoot(item, byId); }));
     for (const item of batch) {
-      item.rootId = await resolveRoot(item, byId);
       buffer.push(item);
       written++;
       if (buffer.length >= CHUNK_SIZE) flushChunk();
