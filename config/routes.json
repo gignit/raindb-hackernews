@@ -1,0 +1,21 @@
+{
+  "block": [
+    { "path": "/.env",   "status": 404 },
+    { "path": "/.git/*", "status": 404 }
+  ],
+  "routes": [
+    { "method": "POST", "path": "/api/ai/ask", "handler": "onHttpRequest", "streaming": true },
+
+    { "method": "GET",  "path": "/api/health",   "handler": "onHttpRequest" },
+    { "method": "GET",  "path": "/api/stats",    "handler": "onHttpRequest" },
+    { "method": "GET",  "path": "/api/stories",  "handler": "onHttpRequest" },
+    { "method": "GET",  "path": "/api/items/*",  "handler": "onHttpRequest" },
+    { "method": "GET",  "path": "/api/search",   "handler": "onHttpRequest" },
+    { "method": "GET",  "path": "/api/trends",   "handler": "onHttpRequest" },
+    { "method": "POST", "path": "/api/sql",      "handler": "onHttpRequest" }
+  ],
+  "static": [
+    { "path": "/assets/*", "publicAsset": "assets/" },
+    { "path": "/*",        "publicAsset": "index.html" }
+  ]
+}

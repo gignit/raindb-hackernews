@@ -1,0 +1,34 @@
+{
+  "raindb": {
+    "formations": [
+      { "id": "hn-items", "ops": ["read", "write", "list"] }
+    ],
+    "sqlRead": true,
+    "secrets": {
+      "names": ["LLM_API_BASE", "LLM_API_KEY"]
+    }
+  },
+  "network": {
+    "egress": [
+      "api.raindb.io",
+      "raindb.io",
+      "api.devx.raindb.gignit.com",
+      "raindb.gignit.com",
+      "hacker-news.firebaseio.com"
+    ],
+    "fetch": {
+      "allowedHosts": [
+        "api.raindb.io",
+        "raindb.io",
+        "api.devx.raindb.gignit.com",
+        "raindb.gignit.com",
+        "hacker-news.firebaseio.com"
+      ]
+    }
+  },
+  "limits": {
+    "cpuMs": 20000,
+    "memoryMb": 192,
+    "wallMs": 90000
+  }
+}

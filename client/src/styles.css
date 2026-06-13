@@ -1,0 +1,145 @@
+/* hackernews.raindb.io -- faithful HN bones (beige, orange, dense Verdana)
+   with the RainDB additions given their own visual identity (deep blue). */
+
+:root {
+  --hn-orange: #ff6600;
+  --hn-bg: #f6f6ef;
+  --hn-text: #222;
+  --hn-meta: #828282;
+  --rdb-blue: #0b3d91;
+  --rdb-blue-light: #e8eefb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f0f0e8;
+  color: var(--hn-text);
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 10pt;
+}
+
+a { color: var(--hn-text); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.page { max-width: 1100px; margin: 8px auto; background: var(--hn-bg); min-height: 95vh; }
+
+/* topbar */
+.topbar {
+  background: var(--hn-orange);
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.topbar .logo {
+  border: 1px solid #fff;
+  color: #fff;
+  font-weight: bold;
+  padding: 1px 4px;
+  font-size: 10pt;
+}
+.topbar a { color: #000; }
+.topbar .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.topbar .nav a.active { color: #fff; }
+.topbar .sep { color: #000; }
+.topbar .rdb { margin-left: auto; color: #fff; font-weight: bold; font-size: 8pt; }
+.topbar .rdb a { color: #fff; }
+
+.content { padding: 10px 12px 30px; }
+
+/* story rows */
+.story { padding: 3px 0; display: flex; gap: 6px; }
+.story .rank { color: var(--hn-meta); min-width: 26px; text-align: right; }
+.story .title a.ext { color: #000; }
+.story .host { color: var(--hn-meta); font-size: 8pt; margin-left: 4px; }
+.subtext { color: var(--hn-meta); font-size: 8pt; padding: 0 0 6px 32px; }
+.subtext a { color: var(--hn-meta); }
+
+.feed-tabs { padding: 6px 0 12px; font-size: 9pt; }
+.feed-tabs a { margin-right: 10px; color: var(--hn-meta); }
+.feed-tabs a.active { color: var(--hn-orange); font-weight: bold; }
+
+.more { padding: 10px 0 0 32px; }
+.more a { color: var(--hn-meta); }
+
+/* item page */
+.item-title { font-size: 12pt; margin: 4px 0; }
+.item-text { margin: 10px 0; max-width: 85ch; line-height: 1.45; }
+.item-text p { margin: 0.6em 0; }
+.item-text pre { background: #eee; padding: 8px; overflow-x: auto; font-size: 9pt; }
+.item-text code { font-size: 9pt; }
+
+.comment { margin: 10px 0 0 0; }
+.comment .chead { color: var(--hn-meta); font-size: 8pt; }
+.comment .cbody { margin: 3px 0 0 0; line-height: 1.45; max-width: 100ch; overflow-wrap: break-word; }
+.comment .cbody p { margin: 0.5em 0; }
+.comment .cbody pre { background: #eee; padding: 8px; overflow-x: auto; font-size: 9pt; }
+
+/* RainDB-power surfaces */
+.rdb-panel {
+  background: var(--rdb-blue-light);
+  border: 1px solid var(--rdb-blue);
+  border-radius: 4px;
+  padding: 12px;
+  margin: 10px 0;
+}
+.rdb-panel h2 { margin: 0 0 8px; font-size: 11pt; color: var(--rdb-blue); }
+.rdb-tag {
+  display: inline-block;
+  background: var(--rdb-blue);
+  color: #fff;
+  font-size: 7pt;
+  padding: 1px 5px;
+  border-radius: 3px;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+input, textarea, select, button {
+  font-family: inherit;
+  font-size: 10pt;
+  padding: 5px 8px;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  background: #fff;
+}
+button {
+  background: var(--hn-orange);
+  border: none;
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+}
+button.rdb { background: var(--rdb-blue); }
+button:disabled { opacity: 0.5; cursor: default; }
+
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.row input[type="text"], .row textarea { flex: 1; min-width: 240px; }
+
+/* tables (sql explorer, trends) */
+.sql-table { border-collapse: collapse; margin: 10px 0; font-size: 9pt; max-width: 100%; display: block; overflow-x: auto; }
+.sql-table th { background: var(--rdb-blue); color: #fff; padding: 4px 8px; text-align: left; }
+.sql-table td { border: 1px solid #ccc; padding: 3px 8px; max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sql-table tr:nth-child(even) { background: #fff; }
+
+.meta { color: var(--hn-meta); font-size: 8pt; }
+.error { color: #b00020; font-size: 9pt; }
+
+/* trends bars */
+.trend-row { display: flex; align-items: center; gap: 8px; font-size: 9pt; padding: 1px 0; }
+.trend-row .year { width: 40px; color: var(--hn-meta); }
+.trend-row .bar { background: var(--hn-orange); height: 12px; min-width: 1px; }
+.trend-row .n { color: var(--hn-meta); }
+
+/* ask page */
+.ask-log { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.ask-q { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 8px 12px; align-self: flex-end; max-width: 85%; }
+.ask-a { background: #fff; border: 1px solid var(--rdb-blue); border-radius: 4px; padding: 10px 14px; max-width: 95%; }
+.ask-a.markdown-body { background: #fff; color: var(--hn-text); font-size: 10pt; font-family: Verdana, Geneva, sans-serif; }
+.ask-activity { color: var(--hn-meta); font-size: 8pt; }
+
+.footer { text-align: center; padding: 14px; border-top: 2px solid var(--hn-orange); color: var(--hn-meta); font-size: 8pt; }
+.footer a { color: var(--hn-meta); }

@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "hn-items v1",
+  "description": "Every Hacker News item (story, comment, job, poll, pollopt) in ONE formation, discriminated by itemType. Mirrors the official Firebase API item shape (hacker-news.firebaseio.com/v0/item/N.json) with three deliberate changes: (1) the poster field is `username`, NOT `by` (cryptic) and NEVER `author` (platform-reserved write-author template variable); (2) every item carries a DENORMALIZED rootId (the story/poll it ultimately belongs to) so one by-root prefix walk fetches a whole thread; (3) top-level items use the sentinel rootId/parentId 'root' because index templates render every field. Re-syncing an item (score/comment-count changes) writes a new revision; by-id-latest always points at the freshest.",
+  "type": "object",
+  "required": ["itemId", "itemType", "rootId", "parentId", "time"],
+  "properties": {
+    "itemId":      { "type": "string", "minLength": 1, "description": "HN item id (numeric string). The scopeKey. Sequential -- doubles as the sync cursor." },
+    "itemType":    { "type": "string", "enum": ["story", "comment", "job", "poll", "pollopt"], "description": "The API's `type` field." },
+    "rootId":      { "type": "string", "minLength": 1, "description": "The top-level story/poll this item belongs to ('root' sentinel when the item IS top-level). Denormalized at sync time by walking parent pointers." },
+    "parentId":    { "type": "string", "minLength": 1, "description": "Direct parent ('root' for top-level items). The client rebuilds the comment tree from this." },
+    "username":    { "type": ["string", "null"], "description": "The poster (API `by`). Null for deleted items. Attribution links to news.ycombinator.com/user?id=<username>." },
+    "title":       { "type": ["string", "null"], "description": "Stories/jobs/polls only." },
+    "url":         { "type": ["string", "null"], "description": "Stories/jobs: the external link. Null for Ask/Show text posts." },
+    "text":        { "type": ["string", "null"], "description": "HTML body (API-provided, HTML-escaped subset) for comments, Ask/Show posts, jobs." },
+    "score":       { "type": ["number", "null"], "description": "Points (stories/polls/pollopts). Updated on re-sync." },
+    "descendants": { "type": ["number", "null"], "description": "Total comment count (stories/polls). Updated on re-sync." },
+    "time":        { "type": "string", "minLength": 1, "description": "ISO-8601 of the API's unix `time`." },
+    "timeUnix":    { "type": "number", "description": "Original epoch seconds -- kept for cheap SQL range math." },
+    "deleted":     { "type": ["boolean", "null"] },
+    "dead":        { "type": ["boolean", "null"] },
+    "kidCount":    { "type": ["number", "null"], "description": "Direct reply count (length of API `kids`)." },
+    "sourceUrl":   { "type": "string", "description": "https://news.ycombinator.com/item?id=<itemId> -- canonical attribution link." }
+  },
+  "additionalProperties": true
+}
