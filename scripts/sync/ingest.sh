@@ -40,11 +40,14 @@ ingest_one() {
 export -f ingest_one
 export PROFILE
 
-# NOTE: flows stay ON (no --trigger-flows=false). The periscope-pool
-# onDroplet action is what feeds the SQL plane its first parquet; the
-# stream tier's cron is a top-up, not a substitute. Pooling walks the
-# by-update index (dropletId-keyed = time-ordered cursor) -- learned the
-# hard way; see crexp LESSONS_LEARNED #2/#3.
+# FLOWS STAY ON (do NOT add --trigger-flows=false). The periscope-pool
+# onDroplet action maintains the by-update.desc cursor structure that the
+# pooler consumes; suppress it and snapshots run but commit ZERO pools, so
+# the SQL view never registers (entity."hn-items" stays "does not exist").
+# Verified the hard way 2026-06-13. The by-update index must also exist
+# BEFORE these writes (crexp lesson #3). Cost: writes are sequential (~0.4s
+# each) so a 500-row chunk is ~3min; parallelism across chunks is the lever
+# (PARALLEL=12). For the full 45M archive, run on an in-region AWS box.
 
 FILES=$(ls "$CHUNKS"/chunk_*.json 2>/dev/null | sort)
 TOTAL=$(echo "$FILES" | grep -c . || true)

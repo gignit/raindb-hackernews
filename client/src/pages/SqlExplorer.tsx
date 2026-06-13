@@ -66,6 +66,8 @@ export default function SqlExplorer() {
         <p className="meta">
           The table is <code>entity.&quot;hn-items&quot;</code> -- columns: itemId, itemType, rootId, parentId,
           username, title, url, text, score, descendants, time, timeUnix, deleted, dead. SELECT only, 200 rows max.
+          (Hyphenated names appear as <code>hn__items</code> in engine messages -- normal DuckDB
+          name-mangling, both spellings refer to the same table.)
         </p>
         <div className="row">
           {EXAMPLES.map((ex) => (
