@@ -26,7 +26,7 @@ ingest_one() {
   [ -e "${f}.done" ] && return 0
   local out
   out=$(raindb-cli --profile "$PROFILE" --timeout 300 droplet create \
-        --formation hn-items --file "$f" --trigger-flows=false 2>&1)
+        --formation hn-items --file "$f" 2>&1)
   local ok
   ok=$(printf '%s\n' "$out" | grep -c 'true')
   if [ "$ok" -gt 0 ]; then
@@ -40,9 +40,11 @@ ingest_one() {
 export -f ingest_one
 export PROFILE
 
-# NOTE on --trigger-flows=false: suppresses per-write flow fan-out during
-# bulk load. The periscope stream tier ALSO pools on its cron trigger
-# (*/5 * * * *), so SQL visibility follows within minutes of the load.
+# NOTE: flows stay ON (no --trigger-flows=false). The periscope-pool
+# onDroplet action is what feeds the SQL plane its first parquet; the
+# stream tier's cron is a top-up, not a substitute. Pooling walks the
+# by-update index (dropletId-keyed = time-ordered cursor) -- learned the
+# hard way; see crexp LESSONS_LEARNED #2/#3.
 
 FILES=$(ls "$CHUNKS"/chunk_*.json 2>/dev/null | sort)
 TOTAL=$(echo "$FILES" | grep -c . || true)
